@@ -1,0 +1,5 @@
+.git
+solver/build
+evidence
+**/__pycache__
+*.pyc

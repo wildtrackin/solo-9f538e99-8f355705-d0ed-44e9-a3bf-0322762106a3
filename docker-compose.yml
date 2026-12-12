@@ -1,0 +1,22 @@
+# 真空吸附台调度服务
+# 启动: docker compose up --build
+# 验收: docker compose --profile verify run --rm verify
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: 8000
+    restart: unless-stopped
+
+  # 端到端场景验收（依赖 app 健康后执行，执行完即退出）
+  verify:
+    image: python:3.11-slim
+    profiles: ["verify"]
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./scripts/scenario_check.py:/scenario_check.py:ro
+    command: ["python3", "/scenario_check.py", "http://app:8000"]
